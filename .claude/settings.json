@@ -1,0 +1,23 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "type": "prompt",
+        "prompt": "检查项目根目录是否存在 .claude/workflow-state.json。如果存在且 currentLayer != \"done\"，提示用户：\"检测到未完成的工作流 [{project}]，当前 L{currentLayer}。运行 /resume-workflow 继续？\"。如果不存在，不提示。"
+      }
+    ],
+    "Stop": [
+      {
+        "type": "prompt",
+        "prompt": "检查当前是否在 Agent 工作流执行中（检查 .claude/workflow-state.json 的 lastActivity 是否在最近 30 分钟内）。如果在执行中：1) 更新 workflow-state.json 的 lastActivity 为当前时间；2) 输出简洁的状态摘要：当前层级、已完成任务数、下一个任务。"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "type": "prompt",
+        "toolNames": ["Bash"],
+        "prompt": "如果用户执行的操作包含 \"git commit\" 且 commit message 匹配 \"spec: 完成需求规范\"：自动触发 L2——调用 Archi agent，启动辩论流程。如果 commit message 匹配 \"spec: 完成技术规范\"：自动触发 L3——调用 Maestro agent，启动调度循环。其他 commit 忽略。"
+      }
+    ]
+  }
+}
